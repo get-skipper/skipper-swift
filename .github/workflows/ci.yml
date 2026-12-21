@@ -22,8 +22,13 @@ jobs:
       - run: swift test
 
   apple:
-    name: macOS and iOS simulator
-    runs-on: macos-15
+    name: macOS and iOS simulator (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # Only macos-26 has Xcode 26.4+, needed to build the Swift Testing trait.
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - name: Select the newest Xcode
