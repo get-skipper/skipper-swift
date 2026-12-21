@@ -2,7 +2,7 @@
 
 Test-gating for Swift and iOS via Google Spreadsheet. Disable a test without changing code: set a date in a Google Sheet.
 
-A Swift port of [get-skipper/skipper](https://github.com/get-skipper/skipper), for XCTest and XCUITest.
+A Swift port of [get-skipper/skipper](https://github.com/get-skipper/skipper), for XCTest, XCUITest and Swift Testing.
 
 ## How it works
 
@@ -19,7 +19,7 @@ A test with a future `disabledUntil` (the whole day, UTC) is reported as skipped
 .package(url: "https://github.com/get-skipper/skipper-swift", branch: "main")
 ```
 
-Add the `SkipperXCTest` product to your **test** target.
+Add `SkipperXCTest` or `SkipperTesting` (or both) to your **test** target.
 
 ## Usage
 
@@ -41,11 +41,28 @@ override func setUpWithError() throws {
 }
 ```
 
+## Swift Testing
+
+Requires Swift 6.3 (Xcode 26.4): older toolchains cannot cancel a running test, so `.skipper` does not exist there.
+
+```swift
+import SkipperTesting
+import Testing
+
+@Suite(.skipper) struct AuthTests {
+    @Test func login() {}
+}
+
+@Test(.skipper) func freeFunction() {}
+```
+
+A disabled test is reported as cancelled, with the date as the reason. The suite trait applies to nested suites too. Report and sync run when the test process exits.
+
 ## Test ID format
 
-`Module > Class > method`, for example `AppTests > AuthTests > testLogin`. Nested classes add one part each.
+`Module > Class > method`, for example `AppTests > AuthTests > testLogin`. Nested classes and suites add one part each. In Swift Testing it is `Module > Suite > function`, without parentheses: display names are ignored, and parameterized cases or overloads share one ID.
 
-Unlike the other Skipper ports there is no file path: XCTest does not know the source file of a test at runtime.
+Unlike the other Skipper ports there is no file path: XCTest does not know the source file of a test at runtime, and Swift Testing follows the same scheme.
 
 ## Configuration
 

@@ -7,6 +7,7 @@ let package = Package(
     products: [
         .library(name: "SkipperCore", targets: ["SkipperCore"]),
         .library(name: "SkipperXCTest", targets: ["SkipperXCTest"]),
+        .library(name: "SkipperTesting", targets: ["SkipperTesting"]),
     ],
     dependencies: [
         .package(url: "https://github.com/apple/swift-crypto.git", "3.0.0"..<"6.0.0")
@@ -17,7 +18,9 @@ let package = Package(
             .product(name: "_CryptoExtras", package: "swift-crypto"),
         ]),
         .target(name: "SkipperXCTest", dependencies: ["SkipperCore"]),
+        .target(name: "SkipperTesting", dependencies: ["SkipperCore"]),
         .testTarget(name: "SkipperCoreTests", dependencies: ["SkipperCore"]),
         .testTarget(name: "SkipperXCTestTests", dependencies: ["SkipperXCTest"]),
+        .testTarget(name: "SkipperTestingTests", dependencies: ["SkipperTesting"]),
     ]
 )
