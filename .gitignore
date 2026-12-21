@@ -1,0 +1,6 @@
+.build/
+.swiftpm/
+Package.resolved
+service-account-*.json
+.skipper-cache.json
+skipper-report.json
