@@ -23,9 +23,14 @@ jobs:
 
   apple:
     name: macOS and iOS simulator
-    runs-on: macos-26
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+      - name: Select the newest Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1)"
+          swift --version
       - run: swift test
       - name: Test on the iOS simulator
         run: |
