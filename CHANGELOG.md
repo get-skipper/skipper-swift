@@ -10,3 +10,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `SkipperCore` and `SkipperXCTest`: test-gating for XCTest and XCUITest.
+- `SkipperTesting`: the `.skipper` trait for Swift Testing (Swift 6.3+).

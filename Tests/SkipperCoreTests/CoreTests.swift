@@ -62,6 +62,11 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(TestID.typeParts("App.Box<Swift.Int>"), ["App", "Box"])
     }
 
+    func testSwiftTestingID() {
+        XCTAssertEqual(TestID.swiftTesting("App.Outer/Inner/works(_:)/S.swift:17:30"), "App > Outer > Inner > works")
+        XCTAssertEqual(TestID.swiftTesting("App.free()/S.swift:1:2"), "App > free")
+    }
+
     func testMergesReferenceSheetsKeepingTheLatestDate() throws {
         let api = FakeAPI([
             ("main", 1, [[" testId ", "disabledUntil"], ["A > B > one", "2099-01-01"], ["", "2099-01-01"], ["A > B > two", "nope"]]),
