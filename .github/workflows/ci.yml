@@ -26,8 +26,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Only macos-26 has Xcode 26.4+, needed to build the Swift Testing trait.
-        os: [macos-15, macos-26]
+        # Only macos-26 images have Xcode 26.4+, needed to build the Swift Testing trait.
+        os: [macos-15, macos-26-intel]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
