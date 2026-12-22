@@ -16,7 +16,7 @@ A test with a future `disabledUntil` (the whole day, UTC) is reported as skipped
 ## Installation
 
 ```swift
-.package(url: "https://github.com/get-skipper/skipper-swift", branch: "main")
+.package(url: "https://github.com/get-skipper/skipper-swift", from: "1.0.0")
 ```
 
 Add `SkipperXCTest` or `SkipperTesting` (or both) to your **test** target.
