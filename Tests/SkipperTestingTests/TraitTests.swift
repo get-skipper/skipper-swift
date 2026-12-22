@@ -20,7 +20,7 @@ private let session = SkipperSession(
 ) { _, _ in Fake() }
 
 /// The disabled tests must be reported as cancelled; running them fails the suite.
-@Suite(.skipper(session: session)) struct TraitTests {
+@Suite(.skipper, .skipper(session: session)) struct TraitTests {
     @Test func enabled() {}
     @Test("A display name does not change the ID") func disabled() { Issue.record("must not run") }
     @Test(arguments: [1, 2]) func disabledParameterized(_ n: Int) { Issue.record("must not run") }

@@ -1,0 +1,31 @@
+name: Sync
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  sync:
+    name: Sync spreadsheet
+    runs-on: ubuntu-latest
+    container: swift:6.3
+    permissions:
+      contents: read
+      id-token: write # Workload Identity Federation (no stored key)
+    steps:
+      - uses: actions/checkout@v4
+      - name: Authenticate to Google Cloud
+        id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/359008992032/locations/global/workloadIdentityPools/github/providers/github-actions
+          service_account: skipper-bot@skipper-490217.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/spreadsheets
+      - name: Sync spreadsheet
+        run: swift test
+        env:
+          SKIPPER_MODE: sync
+          SKIPPER_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          SKIPPER_SPREADSHEET_ID: ${{ secrets.SKIPPER_SPREADSHEET_ID }}
+          SKIPPER_SHEET_NAME: skipper-swift
