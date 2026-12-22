@@ -19,7 +19,7 @@ let package = Package(
         ]),
         .target(name: "SkipperXCTest", dependencies: ["SkipperCore"]),
         .target(name: "SkipperTesting", dependencies: ["SkipperCore"]),
-        .testTarget(name: "SkipperCoreTests", dependencies: ["SkipperCore"]),
+        .testTarget(name: "SkipperCoreTests", dependencies: ["SkipperCore", "SkipperXCTest"]),
         .testTarget(name: "SkipperXCTestTests", dependencies: ["SkipperXCTest"]),
         .testTarget(name: "SkipperTestingTests", dependencies: ["SkipperTesting"]),
     ]

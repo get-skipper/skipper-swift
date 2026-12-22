@@ -1,4 +1,5 @@
 import Foundation
+import SkipperXCTest
 import Crypto
 import XCTest
 import _CryptoExtras
@@ -34,11 +35,12 @@ final class FakeAPI: SheetsAPI {
 
 let config = SkipperConfig(spreadsheetID: "sid", credentials: .base64(""))
 
-final class CoreTests: XCTestCase {
+final class CoreTests: SkipperTestCase {
     var directory: URL!
     var environment: Environment = [:]
 
     override func setUpWithError() throws {
+        try super.setUpWithError()
         directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         environment = ["SKIPPER_CACHE_FILE": directory.appendingPathComponent("cache.json").path]
