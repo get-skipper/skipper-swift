@@ -19,12 +19,12 @@ jobs:
         swift: ['6.0', '6.3']
     container: swift:${{ matrix.swift }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # Fork and Dependabot PRs get no OIDC token: the spreadsheet gating then fails open.
       - name: Authenticate to Google Cloud (read-only token)
         id: auth
         if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
-        uses: google-github-actions/auth@v2
+        uses: google-github-actions/auth@v3
         with:
           workload_identity_provider: projects/359008992032/locations/global/workloadIdentityPools/github/providers/github-actions
           service_account: skipper-bot@skipper-490217.iam.gserviceaccount.com
@@ -45,7 +45,7 @@ jobs:
         os: [macos-15, macos-26-intel]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Select the newest Xcode
         run: |
           ls -d /Applications/Xcode*.app
@@ -55,7 +55,7 @@ jobs:
       - name: Authenticate to Google Cloud (read-only token)
         id: auth
         if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
-        uses: google-github-actions/auth@v2
+        uses: google-github-actions/auth@v3
         with:
           workload_identity_provider: projects/359008992032/locations/global/workloadIdentityPools/github/providers/github-actions
           service_account: skipper-bot@skipper-490217.iam.gserviceaccount.com
