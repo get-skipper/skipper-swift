@@ -6,8 +6,18 @@ public struct TestEntry: Sendable, Equatable {
     public var disabledUntil: Date?
     /// 0-based row index in the sheet (0 is the header).
     public var row: Int
+    /// Optional spreadsheet columns that describe a quarantine.
+    public var owner: String?
+    public var issue: String?
+    public var reason: String?
 
-    public init(testID: String, disabledUntil: Date?, row: Int = 0) {
+    public init(
+        testID: String, disabledUntil: Date?, row: Int = 0, owner: String? = nil, issue: String? = nil,
+        reason: String? = nil
+    ) {
+        self.owner = owner
+        self.issue = issue
+        self.reason = reason
         self.testID = testID
         self.disabledUntil = disabledUntil
         self.row = row
@@ -52,6 +62,10 @@ func fetchSheet(_ api: SheetsAPI, _ config: SkipperConfig, name: String, id: Int
     }
     let untilColumn = header.firstIndex(of: config.disabledUntilColumn)
 
+    let ownerColumn = header.firstIndex(of: config.ownerColumn)
+    let issueColumn = header.firstIndex(of: config.issueColumn)
+    let reasonColumn = header.firstIndex(of: config.reasonColumn)
+
     var entries: [TestEntry] = []
     for (index, row) in rows.enumerated().dropFirst() {
         let testID = idColumn < row.count ? row[idColumn].trimmingCharacters(in: .whitespaces) : ""
@@ -65,7 +79,15 @@ func fetchSheet(_ api: SheetsAPI, _ config: SkipperConfig, name: String, id: Int
                 alert("sheet \"\(name)\" row \(index + 1): \(error) The test \"\(testID)\" is not quarantined.")
             }
         }
-        entries.append(TestEntry(testID: testID, disabledUntil: until, row: index))
+        let cell = { (column: Int?) -> String? in
+            guard let column, column < row.count else { return nil }
+            let value = row[column].trimmingCharacters(in: .whitespaces)
+            return value.isEmpty ? nil : value
+        }
+        entries.append(
+            TestEntry(
+                testID: testID, disabledUntil: until, row: index, owner: cell(ownerColumn),
+                issue: cell(issueColumn), reason: cell(reasonColumn)))
     }
     return Sheet(name: name, id: id, header: header, entries: entries)
 }
