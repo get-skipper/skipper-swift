@@ -74,3 +74,10 @@ jobs:
         run: |
           device=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone[^(]+\([0-9A-F-]{36}\)' | grep -oE '[0-9A-F-]{36}')
           xcodebuild test -scheme skipper-swift-Package -destination "id=$device"
+
+  conformance:
+    name: Conformance fixtures match the hub
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: curl -fsSL https://raw.githubusercontent.com/get-skipper/skipper/main/conformance/cases.json | diff - conformance/cases.json

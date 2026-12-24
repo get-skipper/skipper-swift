@@ -38,13 +38,15 @@ public struct SheetsWriter {
     }
 
     private func plan(_ api: SheetsAPI, _ discovered: [String], announce: Bool) throws -> Plan {
-        let sheet = try fetchPrimary(api, config).0
+        let (sheet, sheets) = try fetchPrimary(api, config)
         guard let idColumn = sheet.header.firstIndex(of: config.testIDColumn) else {
             throw SkipperError("column \"\(config.testIDColumn)\" not found in sheet \"\(sheet.name)\"")
         }
         let found = Set(discovered.map(TestID.normalize))
         let suites = Set(found.compactMap(Self.suite))
-        var known = Set(sheet.entries.map { TestID.normalize($0.testID) })
+        // An id listed in a reference sheet is not appended.
+        let listed = sheet.entries + fetchReferences(api, config, sheets)
+        var known = Set(listed.map { TestID.normalize($0.testID) })
 
         var rows: [[String]] = []
         for id in discovered where known.insert(TestID.normalize(id)).inserted {

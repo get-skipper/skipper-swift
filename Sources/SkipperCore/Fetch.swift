@@ -103,7 +103,11 @@ func fetchPrimary(_ api: SheetsAPI, _ config: SkipperConfig) throws -> (Sheet, [
 /// is skipped with a warning; a failing primary is an error.
 public func fetchAll(_ api: SheetsAPI, _ config: SkipperConfig) throws -> [TestEntry] {
     let (primary, sheets) = try fetchPrimary(api, config)
-    var entries = primary.entries
+    return primary.entries + fetchReferences(api, config, sheets)
+}
+
+func fetchReferences(_ api: SheetsAPI, _ config: SkipperConfig, _ sheets: [(title: String, id: Int)]) -> [TestEntry] {
+    var entries: [TestEntry] = []
     for name in config.referenceSheets {
         do {
             let id = sheets.first { $0.title == name }?.id ?? 0
