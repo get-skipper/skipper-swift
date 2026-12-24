@@ -64,6 +64,18 @@ A disabled test is reported as cancelled, with the date as the reason. The suite
 
 Unlike the other Skipper ports there is no file path: XCTest does not know the source file of a test at runtime, and Swift Testing follows the same scheme.
 
+## Credential variables
+
+Every Skipper port and [`doctor`](https://github.com/get-skipper/doctor) use the same names. Some integrations read them on their own; where configuration is written in code, pass these variables to it.
+
+| Variable | Value |
+|---|---|
+| `SKIPPER_SPREADSHEET_ID` | Spreadsheet ID |
+| `SKIPPER_CREDENTIALS_FILE` | Path to the service-account JSON file (local development) |
+| `GOOGLE_CREDS_B64` | Base64-encoded service-account JSON (CI secrets) |
+| `SKIPPER_ACCESS_TOKEN` | Pre-issued OAuth access token; replaces the service-account key |
+| `SKIPPER_SHEET_NAME` | Sheet tab name |
+
 ## Configuration
 
 Set up the sheet with the columns `testId`, `disabledUntil`, `notes`, and share it with a Google Cloud service account.
