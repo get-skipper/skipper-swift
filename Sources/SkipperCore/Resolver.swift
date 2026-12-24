@@ -4,6 +4,10 @@ import Foundation
 public struct SkipperResolver: Sendable {
     /// Normalized test ID → re-enable instant (`nil`: listed, no date).
     public private(set) var entries: [String: Date?]
+    /// Normalized test ID → the optional columns of its row.
+    public private(set) var details: [String: TestDetails] = [:]
+    /// `api`, `cache` or `fail-open`; `nil` when built from entries directly.
+    public private(set) var source: String?
 
     public init(entries: [TestEntry]) {
         // On duplicates the latest date wins, and a date beats no date.
@@ -11,7 +15,12 @@ public struct SkipperResolver: Sendable {
         for entry in entries {
             let key = TestID.normalize(entry.testID)
             let current = merged[key] ?? nil
-            merged[key] = .some([current, entry.disabledUntil].compactMap { $0 }.max())
+            let latest = [current, entry.disabledUntil].compactMap { $0 }.max()
+            // The optional columns follow the row that supplies the date.
+            if merged[key] == nil || latest != current {
+                details[key] = TestDetails(owner: entry.owner, issue: entry.issue, reason: entry.reason)
+            }
+            merged[key] = .some(latest)
         }
         self.entries = merged
     }
@@ -26,6 +35,7 @@ public struct SkipperResolver: Sendable {
         var key: String
         var savedAt: Date
         var entries: [String: Date?]
+        var details: [String: TestDetails]?
     }
 
     /// Fetches with `fetch`; on failure falls back to the disk cache, then to
@@ -33,12 +43,23 @@ public struct SkipperResolver: Sendable {
     public static func load(config: SkipperConfig, environment: Environment, fetch: () throws -> [TestEntry]) throws
         -> SkipperResolver
     {
+        let resolver = try fetchOrFallBack(config: config, environment: environment, fetch: fetch)
+        // After the fallbacks: a policy failure must not turn into one of them.
+        try QuarantinePolicy.checkMaxQuarantine(resolver.entries, environment)
+        return resolver
+    }
+
+    private static func fetchOrFallBack(
+        config: SkipperConfig, environment: Environment, fetch: () throws -> [TestEntry]
+    ) throws -> SkipperResolver {
         let path = environment.value("SKIPPER_CACHE_FILE") ?? defaultPath(".skipper-cache.json")
         let ttl = environment.value("SKIPPER_CACHE_TTL").flatMap { Int($0) } ?? 300
         do {
-            let resolver = SkipperResolver(entries: try fetch())
+            var resolver = SkipperResolver(entries: try fetch())
+            resolver.source = "api"
             if ttl > 0 {
-                let cache = DiskCache(key: config.cacheKey, savedAt: Date(), entries: resolver.entries)
+                let cache = DiskCache(
+                    key: config.cacheKey, savedAt: Date(), entries: resolver.entries, details: resolver.details)
                 do {
                     try JSONEncoder().encode(cache).write(to: URL(fileURLWithPath: path))
                 } catch {
@@ -54,13 +75,23 @@ public struct SkipperResolver: Sendable {
                 alert("spreadsheet could not be loaded (\(error)), using on-disk cache \(path)")
                 var resolver = SkipperResolver(entries: [])
                 resolver.entries = cache.entries
+                resolver.details = cache.details ?? [:]
+                resolver.source = "cache"
                 return resolver
             }
             if environment.value("SKIPPER_FAIL_OPEN")?.lowercased() == "false" { throw error }
             alert("spreadsheet could not be loaded (\(error)) and no valid cache — running all tests (fail-open)")
-            return SkipperResolver(entries: [])
+            var resolver = SkipperResolver(entries: [])
+            resolver.source = "fail-open"
+            return resolver
         }
     }
+}
+
+public struct TestDetails: Codable, Sendable, Equatable {
+    public var owner: String?
+    public var issue: String?
+    public var reason: String?
 }
 
 /// `name` in the working directory, or in the temporary one when that is not

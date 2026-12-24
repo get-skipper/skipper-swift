@@ -36,6 +36,10 @@ public struct SkipperConfig: Sendable {
     public var referenceSheets: [String] = []
     public var testIDColumn = "testId"
     public var disabledUntilColumn = "disabledUntil"
+    /// Headers of the optional columns shown in the quarantine report.
+    public var ownerColumn = "owner"
+    public var issueColumn = "issue"
+    public var reasonColumn = "reason"
 
     public init(spreadsheetID: String, credentials: Credentials, sheetName: String? = nil) {
         self.spreadsheetID = spreadsheetID

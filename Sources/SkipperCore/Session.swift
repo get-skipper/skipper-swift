@@ -67,8 +67,10 @@ public final class SkipperSession: @unchecked Sendable {
             }
         }
         do {
-            try Report(entries: resolver.entries, suppressed: suppressed, reEnabled: reEnabled)
-                .emit(environment: environment)
+            try Report(
+                entries: resolver.entries, suppressed: suppressed, reEnabled: reEnabled, source: resolver.source,
+                details: resolver.details, staleDays: QuarantinePolicy.days("SKIPPER_STALE_DAYS", environment)
+            ).emit(environment: environment)
         } catch {
             alert("could not emit quarantine report: \(error.localizedDescription)")
         }
