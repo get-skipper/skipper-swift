@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-24
+
 ### Fixed
 
 - Sync no longer appends to the primary sheet a test ID that is already listed in a reference sheet.
